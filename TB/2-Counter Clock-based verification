@@ -1,0 +1,56 @@
+
+`timescale 1ns/1ps
+
+module counter_tb;
+
+    logic clk;
+    logic rst;
+    logic en;
+    logic [3:0] count;
+
+    counter dut (
+        .clk(clk),
+        .rst(rst),
+        .en(en),
+        .count(count)
+    );
+
+    // Clock generation
+    initial clk = 0;
+
+    always #5 clk = ~clk;
+
+    initial begin
+
+        // Apply reset
+        rst = 1;
+        en = 0;
+
+        // Wait for two rising edges
+        repeat (2) @(posedge clk);
+
+        // Release reset and enable counting
+        @(negedge clk);
+        rst = 0;
+        en = 1;
+
+        // Count for five cycles
+        repeat (5) @(posedge clk);
+
+        // Disable counting
+        @(negedge clk);
+        en = 0;
+
+        // Hold count for three cycles
+        repeat (3) @(posedge clk);
+
+        #1;
+
+        // Display final count
+        $display("Final count = %0d", count);
+
+        $finish;
+
+    end
+
+endmodule
